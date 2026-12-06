@@ -31,7 +31,7 @@ jobs:
           curl -sL -o tessdata-fast/eng.traineddata $B/eng.traineddata
           curl -sL -o tessdata-best/heb.traineddata https://github.com/tesseract-ocr/tessdata_best/raw/main/heb.traineddata
           ls -la tessdata-*
-          curl -sL -o hebrew-ctc.onnx https://huggingface.co/Rivok/paddleocr-hebrew/resolve/main/server-svtrv2/ctc.w8.onnx && ls -la hebrew-ctc.onnx && test $(stat -c %s hebrew-ctc.onnx) -gt 15000000
+          curl -sL -o hebrew-ctc.onnx https://huggingface.co/Rivok/paddleocr-hebrew/resolve/main/server-svtrv2/ctc.onnx && ls -la hebrew-ctc.onnx && test $(stat -c %s hebrew-ctc.onnx) -gt 70000000
       - name: Signing key
         env:
           KS_B64: ${{ secrets.KS_B64 }}
