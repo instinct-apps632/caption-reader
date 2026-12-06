@@ -41,7 +41,7 @@ jobs:
           if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > release.jks; echo "KS_PASS=$KS_PASS_SECRET" >> $GITHUB_ENV; else echo "NO SECRET, temporary key"; keytool -genkeypair -keystore release.jks -alias k -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Subtitle Reader"; echo "KS_PASS=android" >> $GITHUB_ENV; fi
       - name: Build release
         working-directory: proj
-        run: gradle --no-daemon assembleRelease assembleDebug
+        run: gradle --no-daemon assembleRelease assembleDebug -Dorg.gradle.jvmargs=-Xmx5g
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
