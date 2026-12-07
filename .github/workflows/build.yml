@@ -47,8 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp proj/app/build/outputs/apk/release/app-release.apk subtitle-reader.apk
-          gh release delete apk-latest --yes --cleanup-tag || true
-          gh release create apk-latest subtitle-reader.apk --title "Subtitle Reader" --notes "Latest build"
+          gh release create "apk-exp-run${{ github.run_number }}" subtitle-reader.apk --prerelease --title "Experimental run ${{ github.run_number }}" --notes "Experimental build, not approved for use"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
