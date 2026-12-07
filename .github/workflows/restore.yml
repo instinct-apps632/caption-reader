@@ -1,0 +1,18 @@
+name: Restore approved APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild approved APK from parts and verify
+        run: |
+          cat 2-restore-part-00 3-restore-part-01 > subtitle-reader.apk
+          echo "b707130bab344ec9180b4f32718f676d57332e19c5beea450b8e3b79ae8e7512  subtitle-reader.apk" | sha256sum -c -
+      - name: Replace asset on apk-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload apk-latest subtitle-reader.apk --clobber
