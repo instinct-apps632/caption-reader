@@ -82,6 +82,6 @@ jobs:
           echo "::notice title=Emulator::$S"
           grep -E 'UIOK|UIFAIL|UITAP_MISS|PICKED=|VOICE_LABEL|PITCH_LABEL|VOLUME_LABEL|UI_TTS|SERVICE_|TTS_|LINES_SPOKEN|CRASHES' harness.log || true
           FILES=""
-          for f in results.txt log.txt shot1.png shot2.png shot3.png ui.log.txt ui.xml dialog_texts.txt main_texts.txt harness.log; do [ -f "$f" ] && FILES="$FILES $f"; done
+          for f in results.txt log.txt shot1.png shot2.png shot3.png ui.log.txt ui.xml dialog_texts.txt main_texts.txt harness.log crops.zip; do [ -f "$f" ] && FILES="$FILES $f"; done
           gh release delete test-results --yes --cleanup-tag || true
           gh release create test-results $FILES --title "Test results" --notes "Emulator run" || true
