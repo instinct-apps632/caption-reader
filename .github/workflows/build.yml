@@ -41,13 +41,18 @@ jobs:
           if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > release.jks; echo "KS_PASS=$KS_PASS_SECRET" >> $GITHUB_ENV; else echo "NO SECRET, temporary key"; keytool -genkeypair -keystore release.jks -alias k -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Subtitle Reader"; echo "KS_PASS=android" >> $GITHUB_ENV; fi
       - name: Build release
         working-directory: proj
-        run: gradle --no-daemon assembleRelease assembleDebug -Dorg.gradle.jvmargs=-Xmx5g
+        run: |
+          mkdir -p app/src/androidTest/assets && cp testkit/video.mp4 app/src/androidTest/assets/video.mp4
+          gradle --no-daemon assembleRelease assembleDebug assembleReleaseAndroidTest -Dorg.gradle.jvmargs=-Xmx5g
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp proj/app/build/outputs/apk/release/app-release.apk subtitle-reader.apk
-          gh release create "apk-exp-run${{ github.run_number }}" subtitle-reader.apk --prerelease --title "Experimental run ${{ github.run_number }}" --notes "Experimental build, not approved for use"
+          cp proj/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk device-test.apk || true
+          EXTRA=""
+          if [ -f device-test.apk ]; then EXTRA="device-test.apk"; fi
+          gh release create "apk-exp-run${{ github.run_number }}" subtitle-reader.apk $EXTRA --prerelease --title "Experimental run ${{ github.run_number }}" --notes "Experimental build, not approved for use"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -65,7 +70,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           working-directory: proj/testkit
-          script: ./run.sh ../app/build/outputs/apk/debug/app-debug.apk
+          script: ./run.sh ../app/build/outputs/apk/debug/app-debug.apk ../app/build/outputs/apk/release/app-release.apk
       - name: Publish test results
         if: always()
         env:
@@ -75,5 +80,8 @@ jobs:
           cat results.txt || true
           S=$(grep SUMMARY results.txt | head -1 | tr -d '\n' || echo none)
           echo "::notice title=Emulator::$S"
+          grep -E 'UIOK|UIFAIL|UITAP_MISS|PICKED=|VOICE_LABEL|PITCH_LABEL|VOLUME_LABEL|UI_TTS|SERVICE_|TTS_|LINES_SPOKEN|CRASHES' harness.log || true
+          FILES=""
+          for f in results.txt log.txt shot1.png shot2.png shot3.png ui.log.txt ui.xml dialog_texts.txt main_texts.txt harness.log; do [ -f "$f" ] && FILES="$FILES $f"; done
           gh release delete test-results --yes --cleanup-tag || true
-          gh release create test-results results.txt log.txt shot1.png shot2.png --title "Test results" --notes "Emulator run" || gh release create test-results results.txt --title "Test results" --notes "x" || true
+          gh release create test-results $FILES --title "Test results" --notes "Emulator run" || true
