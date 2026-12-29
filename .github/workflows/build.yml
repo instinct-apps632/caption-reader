@@ -43,7 +43,7 @@ jobs:
         working-directory: proj
         run: |
           mkdir -p app/src/androidTest/assets && cp testkit/video.mp4 app/src/androidTest/assets/video.mp4
-          gradle --no-daemon assembleRelease assembleDebug assembleReleaseAndroidTest -Dorg.gradle.jvmargs=-Xmx5g
+          gradle --no-daemon assembleRelease assembleDebug assembleAndroidTest -Dorg.gradle.jvmargs=-Xmx5g
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
